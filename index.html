@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Guest Planner - Catatan Tamu Undangan</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Decorative Shapes -->
+  <div class="decor-blob blob-1"></div>
+  <div class="decor-blob blob-2"></div>
+  <div class="decor-blob blob-3"></div>
+
+  <div class="app-container">
+    
+    <!-- HEADER & STATS DASHBOARD -->
+    <header class="main-header glass-card">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <i data-lucide="gem"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Guest Manager</h1>
+          <p>Catatan Tamu Undangan Pernikahan</p>
+        </div>
+      </div>
+      
+      <!-- Statistics Grid -->
+      <div class="stats-grid">
+        <!-- Circular Progress / Limit Stat -->
+        <div class="stat-card limit-stat">
+          <div class="circular-progress-container">
+            <svg class="progress-ring" width="80" height="80">
+              <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.07)" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+              <circle class="progress-ring__circle" id="limitProgressCircle" stroke="var(--gold-color)" stroke-width="6" stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" fill="transparent" r="34" cx="40" cy="40"/>
+            </svg>
+            <div class="progress-text">
+              <span id="currentGuestCount">0</span>
+              <span class="divider">/</span>
+              <span id="maxLimitText">500</span>
+            </div>
+          </div>
+          <div class="stat-info">
+            <h3>Total Undangan</h3>
+            <div class="limit-input-wrapper">
+              <button class="btn-icon-small" id="btnEditLimit" title="Ubah Batas Maksimal">
+                <i data-lucide="settings"></i>
+              </button>
+              <span id="limitLabel">Limit: 500</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gender Breakdown -->
+        <div class="stat-card">
+          <div class="stat-icon male-theme"><i data-lucide="users"></i></div>
+          <div class="stat-details">
+            <h3>Pihak Laki-Laki</h3>
+            <div class="stat-value" id="maleCount">0 <span class="unit">tamu</span></div>
+            <div class="mini-bar-bg"><div class="mini-bar male-theme" id="maleRatioBar" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <!-- Female Breakdown -->
+        <div class="stat-card">
+          <div class="stat-icon female-theme"><i data-lucide="users"></i></div>
+          <div class="stat-details">
+            <h3>Pihak Perempuan</h3>
+            <div class="stat-value" id="femaleCount">0 <span class="unit">tamu</span></div>
+            <div class="mini-bar-bg"><div class="mini-bar female-theme" id="femaleRatioBar" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="stat-card split-stat">
+          <div class="sub-stat">
+            <span class="badge badge-family">Keluarga</span>
+            <span class="sub-stat-value" id="familyCount">0</span>
+          </div>
+          <div class="sub-stat-divider"></div>
+          <div class="sub-stat">
+            <span class="badge badge-friend">Teman</span>
+            <span class="sub-stat-value" id="friendCount">0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY -->
+    <main class="main-content">
+      
+      <!-- FORM SECTION (LEFT PANEL) -->
+      <section class="form-section">
+        <div class="glass-card sticky-card" id="formCard">
+          <div class="form-header" id="formCardHeader">
+            <h2 id="formTitle"><i data-lucide="user-plus" class="title-icon"></i>Tambah Tamu Baru</h2>
+            <p id="formSubtitle">Masukkan informasi tamu undangan secara detail.</p>
+          </div>
+          
+          <form id="guestForm" novalidate>
+            <!-- Hidden field for Edit mode -->
+            <input type="hidden" id="editGuestId" value="">
+            
+            <div class="form-group">
+              <label for="guestName">Nama Lengkap</label>
+              <div class="input-wrapper">
+                <i data-lucide="user" class="input-icon"></i>
+                <input type="text" id="guestName" placeholder="Nama lengkap tamu..." required autocomplete="off">
+              </div>
+              <span class="error-msg" id="nameError">Nama harus diisi</span>
+            </div>
+
+            <div class="form-group">
+              <label for="guestPhone">Nomor WhatsApp</label>
+              <div class="input-wrapper">
+                <i data-lucide="phone" class="input-icon"></i>
+                <input type="tel" id="guestPhone" placeholder="Contoh: 08123456789 atau 628..." required autocomplete="off">
+              </div>
+              <span class="helper-text">Format otomatis diubah ke kode negara (62) saat dikirim</span>
+              <span class="error-msg" id="phoneError">Nomor WhatsApp tidak valid</span>
+            </div>
+
+            <!-- Segmented Control for Pihak -->
+            <div class="form-group">
+              <label>Pihak Undangan</label>
+              <div class="segmented-control">
+                <input type="radio" name="guestSide" id="sideMale" value="laki-laki" checked>
+                <label for="sideMale" class="segment-label">
+                  <i data-lucide="user-check" class="label-icon"></i> Pihak Laki-Laki
+                </label>
+                
+                <input type="radio" name="guestSide" id="sideFemale" value="perempuan">
+                <label for="sideFemale" class="segment-label">
+                  <i data-lucide="user-check" class="label-icon"></i> Pihak Perempuan
+                </label>
+                <div class="segment-slider"></div>
+              </div>
+            </div>
+
+            <!-- Segmented Control for Kategori -->
+            <div class="form-group">
+              <label>Kategori</label>
+              <div class="segmented-control category-segmented">
+                <input type="radio" name="guestCategory" id="catFamily" value="keluarga" checked>
+                <label for="catFamily" class="segment-label">
+                  <i data-lucide="home" class="label-icon"></i> Keluarga
+                </label>
+                
+                <input type="radio" name="guestCategory" id="catFriend" value="teman">
+                <label for="catFriend" class="segment-label">
+                  <i data-lucide="smile" class="label-icon"></i> Teman
+                </label>
+                <div class="segment-slider"></div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="btnCancelEdit" style="display: none;">
+                Batal
+              </button>
+              <button type="submit" class="btn btn-primary" id="btnSubmitGuest">
+                <span>Simpan Tamu</span> <i data-lucide="save"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- LIST SECTION (RIGHT PANEL) -->
+      <section class="list-section">
+        <!-- Search and Filter Bar -->
+        <div class="glass-card filter-bar">
+          <div class="search-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="searchGuest" placeholder="Cari nama tamu undangan...">
+            <button class="btn-clear-search" id="btnClearSearch" style="display: none;">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          
+          <div class="filter-badges">
+            <button class="filter-btn active" data-filter="all">Semua</button>
+            <button class="filter-btn" data-filter="keluarga">Keluarga</button>
+            <button class="filter-btn" data-filter="teman">Teman</button>
+          </div>
+        </div>
+
+        <!-- Columns Container -->
+        <div class="columns-container">
+          <!-- COLUMN 1: MALE GUEST -->
+          <div class="column-card glass-card side-male-card">
+            <div class="column-header">
+              <div class="header-title-wrapper">
+                <div class="side-badge badge-male">L</div>
+                <h2>Daftar Tamu Pihak Laki-Laki</h2>
+              </div>
+              <span class="count-badge" id="maleListCount">0</span>
+            </div>
+            
+            <div class="guest-list-scroll">
+              <div class="guest-list" id="maleGuestList">
+                <!-- Dynamic cards go here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- COLUMN 2: FEMALE GUEST -->
+          <div class="column-card glass-card side-female-card">
+            <div class="column-header">
+              <div class="header-title-wrapper">
+                <div class="side-badge badge-female">P</div>
+                <h2>Daftar Tamu Pihak Perempuan</h2>
+              </div>
+              <span class="count-badge" id="femaleListCount">0</span>
+            </div>
+            
+            <div class="guest-list-scroll">
+              <div class="guest-list" id="femaleGuestList">
+                <!-- Dynamic cards go here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- MODAL: SET MAX LIMIT -->
+  <div class="modal-backdrop" id="limitModal">
+    <div class="modal-card glass-card animate-pop">
+      <div class="modal-header">
+        <h2><i data-lucide="settings" class="modal-title-icon text-gold"></i>Pengaturan Batas Kuota</h2>
+        <button class="modal-close" id="btnCloseLimitModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Tentukan jumlah maksimal tamu undangan yang dapat ditambahkan ke dalam sistem.</p>
+        <div class="form-group margin-top-lg">
+          <label for="inputMaxLimit">Jumlah Maksimal Undangan</label>
+          <div class="input-wrapper">
+            <i data-lucide="users" class="input-icon"></i>
+            <input type="number" id="inputMaxLimit" min="1" placeholder="Contoh: 500">
+          </div>
+          <span class="error-msg" id="limitError">Batas minimal adalah 1 dan harus lebih besar dari jumlah tamu saat ini</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCancelLimitModal">Batal</button>
+        <button class="btn btn-primary" id="btnSaveLimit">Simpan Batas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ALERT LIMIT EXCEEDED (Kuota Penuh) -->
+  <div class="modal-backdrop" id="alertModal">
+    <div class="modal-card glass-card alert-theme animate-pop">
+      <div class="modal-header">
+        <h2 class="text-danger"><i data-lucide="alert-triangle" class="modal-title-icon"></i>Batas Kuota Tercapai</h2>
+        <button class="modal-close" id="btnCloseAlertModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-visual">
+          <i data-lucide="user-x" class="alert-large-icon"></i>
+        </div>
+        <p class="alert-desc">
+          Maaf, Anda tidak dapat menambahkan tamu baru karena jumlah tamu saat ini telah mencapai batas maksimal undangan yang dikonfigurasi (<strong id="alertMaxLimitText">500</strong> tamu).
+        </p>
+        <p class="alert-tip">
+          Silakan hapus beberapa tamu atau tingkatkan batas kuota maksimal pada pengaturan di bagian atas dasbor.
+        </p>
+      </div>
+      <div class="modal-footer justify-center">
+        <button class="btn btn-primary btn-wide" id="btnOkAlertModal">Saya Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE CONFIRMATION -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card glass-card animate-pop">
+      <div class="modal-header">
+        <h2>Hapus Tamu Undangan?</h2>
+        <button class="modal-close" id="btnCloseConfirmModal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>Apakah Anda yakin ingin menghapus <strong id="deleteTargetName">Nama Tamu</strong> dari daftar undangan?</p>
+        <p class="text-muted text-sm">Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCancelConfirmModal">Batal</button>
+        <button class="btn btn-danger" id="btnConfirmDelete">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
